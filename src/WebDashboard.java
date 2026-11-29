@@ -584,6 +584,7 @@ public class WebDashboard {
         if (!isProcessAlive("tracker") && !isPortOpen(8888)) {
             ProcessBuilder pb = new ProcessBuilder("java", "-cp", "bin", "TrackerProcess", "8888", "thefile.meta");
             pb.redirectErrorStream(true);
+            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
             activeProcesses.put("tracker", pb.start());
         }
     }
@@ -605,6 +606,7 @@ public class WebDashboard {
             }
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.redirectErrorStream(true);
+            pb.redirectOutput(ProcessBuilder.Redirect.INHERIT);
             activeProcesses.put(key, pb.start());
         }
     }
