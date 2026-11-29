@@ -97,9 +97,12 @@ public class PeerHandler implements Runnable {
 					}
 					else if (messageType == '1') {
 
+						this.peerAdmin.touchPieceActivity();
 						int requestindex = this.peerAdmin.checkForRequested(this.endPeerID);
 						if (requestindex == -1) {
-							this.sendNotInterestedMessage();
+							if (!this.peerAdmin.checkIfInterested(this.endPeerID)) {
+								this.sendNotInterestedMessage();
+							}
 						}
 						else {
 							this.sendRequestMessage(requestindex);
@@ -166,10 +169,13 @@ public class PeerHandler implements Runnable {
 							} else {
 								this.sendPieceMessage(pieceIndex, rawPiece);
 							}
+						} else {
+							this.sendChokedMessage();
 						}
 					}
 					else if (messageType == '7') {
 
+						this.peerAdmin.touchPieceActivity();
 						int pieceIndex = am.getPieceIndexFromPayload();
 						byte[] pieceData = am.getPieceFromPayload();
 
@@ -196,7 +202,7 @@ public class PeerHandler implements Runnable {
 									int retryIndex = this.peerAdmin.checkForRequested(this.endPeerID);
 									if (retryIndex != -1) {
 										this.sendRequestMessage(retryIndex);
-									} else {
+									} else if (!this.peerAdmin.checkIfInterested(this.endPeerID)) {
 										this.sendNotInterestedMessage();
 									}
 								}
@@ -217,7 +223,7 @@ public class PeerHandler implements Runnable {
 								if (requestindex != -1) {
 									this.sendRequestMessage(requestindex);
 								}
-								else {
+								else if (!this.peerAdmin.checkIfInterested(this.endPeerID)) {
 									this.sendNotInterestedMessage();
 								}
 							}

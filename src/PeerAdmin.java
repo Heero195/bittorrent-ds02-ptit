@@ -48,6 +48,8 @@ public class PeerAdmin {
 	private Set<Integer> corruptedOnce = new HashSet<>();
 	private int noiseRate = 0;
 	private Random noiseRand = new Random();
+	private volatile long lastPieceActivityTime = System.currentTimeMillis();
+	private java.util.concurrent.ScheduledExecutorService watchdogScheduler;
 
 	public PeerAdmin(String peerID) {
 		this(peerID, null, 0, null, 0);
@@ -89,6 +91,48 @@ public class PeerAdmin {
 		this.terminateHandler = new TerminateHandler(this);
 		this.chHandler.startJob();
 		this.optHandler.startJob();
+		if (!this.hasFile()) {
+			this.startStallWatchdog();
+		}
+	}
+
+	public void touchPieceActivity() {
+		this.lastPieceActivityTime = System.currentTimeMillis();
+	}
+
+	public synchronized void resetAllRequested() {
+		if (this.requestedInfo != null) {
+			Arrays.fill(this.requestedInfo, null);
+		}
+	}
+
+	private void startStallWatchdog() {
+		this.watchdogScheduler = java.util.concurrent.Executors.newScheduledThreadPool(1);
+		this.watchdogScheduler.scheduleAtFixedRate(() -> {
+			try {
+				if (this.iamDone || this.getCompletedPieceCount() >= this.pieceCount) {
+					if (this.watchdogScheduler != null) {
+						this.watchdogScheduler.shutdownNow();
+					}
+					return;
+				}
+				if (System.currentTimeMillis() - this.lastPieceActivityTime > 3000) {
+					this.touchPieceActivity();
+					this.resetAllRequested();
+					List<String> peers = new ArrayList<>(this.joinedPeers.keySet());
+					for (String pid : peers) {
+						PeerHandler handler = this.getPeerHandler(pid);
+						if (handler != null && this.checkIfInterested(pid)) {
+							handler.sendInterestedMessage();
+							int idx = this.checkForRequested(pid);
+							if (idx != -1) {
+								handler.sendRequestMessage(idx);
+							}
+						}
+					}
+				}
+			} catch (Exception ignored) {}
+		}, 4, 2, java.util.concurrent.TimeUnit.SECONDS);
 	}
 
 	public int getCorruptChunkIndex() {
@@ -595,6 +639,9 @@ public class PeerAdmin {
 			}
 			this.getoptHandler().cancelJob();
 			this.getchHandler().cancelJob();
+			if (this.watchdogScheduler != null) {
+				this.watchdogScheduler.shutdownNow();
+			}
 			this.resetUnchokedList();
 			this.setOptimisticUnchokdPeer(null);
 			this.resetInterestedList();
