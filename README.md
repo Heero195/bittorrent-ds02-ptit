@@ -470,46 +470,59 @@ Khi kết nối mạng bị đứt, khối `catch (SocketException | EOFExceptio
 ### 13.1. Cấu trúc thư mục mã nguồn
 ```
 PeerToPeer-FileSharing/
-|-- README.md                  # Tài liệu tổng quan, kiến trúc và hướng dẫn cài đặt
-|-- TASK_ASSIGNMENT.md         # Bảng phân công nhiệm vụ và trách nhiệm thành viên
-|-- .env.example               # Mẫu biến môi trường
-|-- Common.cfg                 # Cấu hình chung (PieceSize, FileSize, UnchokeInterval,...)
-|-- PeerInfo.cfg               # Danh sách cấu hình IP và Port của các Peer
-|-- TrackerProcess.java        # Điểm khởi chạy tiến trình Tracker Server
-|-- PeerProcess.java           # Điểm khởi chạy tiến trình Peer Client
-|-- src/                       # Gói mã nguồn nghiệp vụ chính
-|   |-- Metadata.java          # Cấu trúc dữ liệu siêu dữ liệu và hàm băm SHA-256
-|   |-- MetadataGenerator.java # Công cụ CLI sinh file .meta từ file dữ liệu
-|   |-- TrackerServer.java     # Lớp lắng nghe Socket TCP của Tracker Server
-|   |-- TrackerAdmin.java      # Quản lý Swarm và bộ nhớ đệm PeerRecord
-|   |-- TrackerClient.java     # Thư viện Client giúp Peer giao tiếp với Tracker
-|   |-- PeerAdmin.java         # Bộ não quản trị toàn bộ trạng thái của một Peer
-|   |-- PeerServer.java        # Lắng nghe kết nối TCP đầu vào từ các peer khác
-|   |-- PeerHandler.java       # Điều phối thông điệp P2P nhị phân trên từng kết nối
-|   |-- PeerLogger.java        # Trình ghi nhật ký sự kiện có định dạng và timestamp
-|   |-- ActualMessage.java     # Đóng gói và giải mã 8 loại thông điệp BitTorrent
-|   |-- HandshakeMessage.java  # Đóng gói và xác thực thông điệp bắt tay 32 bytes
-|   |-- ChokeHandler.java      # Bộ lập lịch thuật toán Tit-for-Tat
-|   +-- OptimisticUnchokeHandler.java # Bộ lập lịch thuật toán Optimistic Unchoke
-|-- deploy/                    # Cấu hình đóng gói container
-|   |-- Dockerfile             # Multi-stage Java build
-|   +-- docker-compose.yml     # Dựng 1 Tracker + 3 Peers trên mạng ảo 172.20.0.0/16
-|-- tests/                     # Bộ kiểm thử tự động
-|   +-- TestIntegrity.java     # Kiểm thử đơn vị tính băm SHA-256 và loại bỏ chunk hỏng
-+-- scripts/                   # Script tự động hóa
-    |-- compile.bat / .sh      # Biên dịch toàn bộ mã nguồn
-    +-- run_demo.bat / .sh     # Khởi chạy toàn bộ demo 1 Tracker + 3 Peer
+|-- README.md                     # Tài liệu tổng quan, kiến trúc và hướng dẫn cài đặt
+|-- TASK_ASSIGNMENT.md            # Bảng phân công nhiệm vụ và trách nhiệm thành viên
+|-- KICH_BAN_DEMO.md              # Kịch bản demo và hướng dẫn vận hành
+|-- CAU_LENH_JAVA.md              # Tổng hợp các câu lệnh Java chạy thủ công
+|-- GIAI_PHAU_MA_NGUON.md         # Giải phẫu chi tiết mã nguồn từng thành phần
+|-- HUONG_DAN_THUYET_TRINH.md     # Tài liệu hướng dẫn thuyết trình bảo vệ đồ án
+|-- .env.example                  # Mẫu biến môi trường
+|-- Common.cfg                    # Cấu hình chung (PieceSize, FileSize, UnchokeInterval,...)
+|-- PeerInfo.cfg                  # Danh sách cấu hình IP và Port của các Peer
+|-- dashboard.bat                 # Script khởi chạy nhanh Web Dashboard (cổng 8080)
+|-- TrackerProcess.java           # Điểm khởi chạy tiến trình Tracker Server
+|-- PeerProcess.java              # Điểm khởi chạy tiến trình Peer Client (--corrupt-chunk, --noise-rate)
+|-- src/                          # Gói mã nguồn nghiệp vụ chính
+|   |-- Metadata.java             # Cấu trúc dữ liệu siêu dữ liệu và hàm băm SHA-256
+|   |-- MetadataGenerator.java    # Công cụ CLI sinh file .meta từ file dữ liệu
+|   |-- TrackerServer.java        # Lớp lắng nghe Socket TCP của Tracker Server
+|   |-- TrackerAdmin.java         # Quản lý Swarm và bộ nhớ đệm PeerRecord
+|   |-- TrackerClient.java        # Thư viện Client giúp Peer giao tiếp với Tracker
+|   |-- PeerAdmin.java            # Bộ não quản trị toàn bộ trạng thái của một Peer
+|   |-- PeerServer.java           # Lắng nghe kết nối TCP đầu vào từ các peer khác
+|   |-- PeerHandler.java          # Điều phối thông điệp P2P nhị phân trên từng kết nối
+|   |-- PeerLogger.java           # Trình ghi nhật ký sự kiện có định dạng và timestamp
+|   |-- ActualMessage.java        # Đóng gói và giải mã 8 loại thông điệp BitTorrent
+|   |-- HandshakeMessage.java     # Đóng gói và đọc định danh thông điệp bắt tay 32 bytes
+|   |-- ChokeHandler.java         # Bộ lập lịch thuật toán Tit-for-Tat (5s)
+|   |-- OptimisticUnchokeHandler.java # Bộ lập lịch thuật toán Optimistic Unchoke (15s)
+|   |-- TerminateHandler.java     # Giám sát điều kiện kết thúc an toàn toàn Swarm
+|   +-- WebDashboard.java         # Giao diện Web Dashboard giám sát & demo trực quan (port 8080)
+|-- deploy/                       # Cấu hình đóng gói container
+|   |-- Dockerfile                # Multi-stage Java build
+|   +-- docker-compose.yml        # Dựng 1 Tracker + 3 Peers trên mạng ảo 172.20.0.0/16
+|-- tests/                        # Bộ kiểm thử tự động
+|   +-- TestIntegrity.java        # Kiểm thử đơn vị tính băm SHA-256 và loại bỏ chunk hỏng
++-- scripts/                      # Script tự động hóa
+    |-- compile.bat / .sh         # Biên dịch toàn bộ mã nguồn vào thư mục bin/
+    |-- run_dashboard.bat         # Khởi chạy Web Dashboard giao diện trực quan
+    +-- run_demo.bat / .sh        # Khởi chạy toàn bộ demo 1 Tracker + 3 Peer qua console
 ```
 
 ### 13.2. Chi tiết các lớp cốt lõi
 
 1. **`src.PeerAdmin` (Quản trị viên trạng thái Peer)**:
    - Nắm giữ toàn bộ dữ liệu trạng thái: `piecesAvailability` (bản đồ BitSet của tất cả các nút), `requestedInfo` (mảng đánh dấu mảnh nào đang được yêu cầu từ ai), `unChokedList` (danh sách các nút được mở khóa), `downloadRate` (tốc độ tải của từng nút).
-   - Quản lý tệp nhị phân thông qua con trỏ `RandomAccessFile`.
+   - Hỗ trợ tiêm lỗi chủ động (`--corrupt-chunk`) và giả lập nhiễu mạng ngẫu nhiên (`--noise-rate`) qua `getAndClearCorruptChunkIndex()`.
+   - Quản lý tệp nhị phân thông qua con trỏ `RandomAccessFile` đồng bộ (`synchronized`).
 2. **`src.PeerHandler` (Xử lý giao thức P2P)**:
-   - Chạy trên một luồng riêng cho mỗi kết nối socket. Vòng lặp `run()` liên tục đọc 4 bytes độ dài, đọc 1 byte kiểu thông điệp và tải trọng, sau đó chuyển hướng xử lý qua cấu trúc `switch-case`.
+   - Chạy trên một luồng riêng cho mỗi kết nối socket TCP. Vòng lặp `run()` đọc 4 bytes độ dài, 1 byte kiểu thông điệp (`'0'`–`'7'`) và tải trọng, sau đó xử lý qua `ActualMessage`.
+   - Khi nhận gói `PIECE` (`'7'`), thực hiện băm **SHA-256** đối chiếu với `Metadata`; nếu sai lệch thì từ chối ghi đĩa và tự động gửi `REQUEST` tải lại.
 3. **`src.TrackerAdmin` (Quản trị viên Tracker Swarm)**:
    - Quản lý đăng ký nút, cập nhật trạng thái `BitSet` và danh sách peer bằng `ConcurrentHashMap`. Cung cấp phương thức `purgeInactivePeers()` tự động xóa các nút mất tín hiệu sau 60s.
+4. **`src.WebDashboard` (Giao diện Giám sát & Điều khiển Trực quan — Cổng `8080`)**:
+   - Cung cấp 4 kịch bản demo linh hoạt (*Mạng lý tưởng*, *Mặc định 1002 lỗi #2*, *Cả 2 Peer cùng lỗi*, *Nhiễu ngẫu nhiên 15%*).
+   - Theo dõi tiến độ từng Peer theo thời gian thực qua ma trận 31 mảnh (xám: chưa có, đỏ nhấp nháy: phát hiện mảnh lỗi bị từ chối, xanh: khớp SHA-256), bảng **Live P2P Message Exchange (Full Log)** sắp xếp theo thứ tự nhân quả, và công cụ so khớp SHA-256 trực tiếp trên đĩa.
 
 ---
 
@@ -593,10 +606,10 @@ Nhằm phục vụ quá trình bảo vệ và nghiệm thu đồ án trước H�
     java -cp bin PeerProcess 1002 localhost 8888 --corrupt-chunk 2
     ```
 * **Hiện tượng quan sát và Bằng chứng Log**:
-  * Phía gửi (Peer 1001) cố tình đảo ngược byte đầu tiên của mảnh 2 trước khi đóng gói gói tin.
-  * Phía nhận (Peer 1002) tính lại SHA-256, phát hiện không trùng với metadata và in cảnh báo:
-    `[FAULT_TOLERANCE] Corrupt chunk #2 received from Peer 1001! Hash mismatch! Piece rejected.`
-  * Mảnh hỏng bị hủy bỏ ngay trên bộ đệm, không ghi xuống đĩa. Hệ thống giải phóng nhiệm vụ và tự động gửi yêu cầu tải lại mảnh 2. Sau cùng, toàn bộ tệp vẫn hoàn tất thành công và đạt kiểm tra toàn vẹn.
+  * Khi nhận gói tin `PIECE` của mảnh `#2` từ Peer 1001, `PeerHandler` của Peer 1002 kích hoạt giả lập lỗi truyền dẫn (đảo bit byte đầu tiên của payload một lần duy nhất) — hoặc chạy với `--noise-rate 15` để giả lập nhiễu ngẫu nhiên 15%.
+  * Phía nhận (Peer 1002) tính lại SHA-256, phát hiện không trùng với `Metadata` và in cảnh báo:
+    `[FAULT_TOLERANCE] Corrupt chunk #2 received from Peer 1001! Hash mismatch!`
+  * Mảnh hỏng bị hủy bỏ ngay trên bộ đệm (hiển thị ô màu đỏ nhấp nháy trên Web Dashboard), không ghi xuống đĩa. Hệ thống giải phóng nhiệm vụ (`resetSingleRequestedPiece`) và tự động gửi yêu cầu tải lại mảnh `#2`. Sau cùng, toàn bộ tệp vẫn hoàn tất thành công và đạt kiểm tra toàn vẹn.
 
 #### 🎬 Kịch bản 4: Chia sẻ động một Tệp tin MỚI HOÀN TOÀN (Dynamic File Sharing)
 * **Mục tiêu**: Chứng minh hệ thống không bị "hardcode" dữ liệu, có khả năng phân mảnh và chia sẻ bất kỳ tệp tin nào (ảnh, video, PDF, text) do người dùng đưa vào.
@@ -718,11 +731,17 @@ Tại thư mục gốc của dự án `PeerToPeer-FileSharing/`:
    java -cp bin tests.TestIntegrity
    ```
 
-### Phụ lục B: Kịch bản Chạy Demo tự động trên Windows (1-Click Launcher)
-Chạy tệp script tự động để mở đồng thời 4 cửa sổ console (1 Tracker + 3 Peers):
-```cmd
-scripts\run_demo.bat
-```
+### Phụ lục B: Kịch bản Chạy Demo tự động trên Windows (1-Click Launcher & Web Dashboard)
+1. **Khởi chạy Web Dashboard trực quan (Khuyến nghị khi thuyết trình):**
+   ```cmd
+   scripts\run_dashboard.bat
+   ```
+   Sau đó mở trình duyệt tại **`http://localhost:8080`** để chọn 1 trong 4 kịch bản demo, bật từng tiến trình (Tracker ➔ Seeder 1001 ➔ Leecher 1002 ➔ Leecher 1003), quan sát ma trận 31 mảnh, bảng luồng gói tin TCP (Full Log) và kiểm tra mã băm SHA-256 trực tiếp trên đĩa.
+
+2. **Hoặc chạy 4 cửa sổ console tự động (CLI Demo):**
+   ```cmd
+   scripts\run_demo.bat
+   ```
 
 ### Phụ lục C: Hướng dẫn Triển khai qua Docker Compose
 Khởi chạy hệ thống trên mạng ảo cô lập `p2p-net`:
